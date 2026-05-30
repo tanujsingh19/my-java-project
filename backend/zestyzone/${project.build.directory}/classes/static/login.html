@@ -1,0 +1,56 @@
+<!-- login.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Login</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<h1 class="title">Login 🔐</h1>
+
+<div class="formBox">
+    <input type="text" placeholder="Email" id="email"><br>
+    <input type="password" placeholder="Password" id="password"><br>
+
+    <button onclick="loginUser()">Login</button>
+
+    <p>Don't have account?</p>
+    <a href="register.html">Register Here</a>
+</div>
+
+<script>
+function loginUser(){
+
+    let user = {
+        email: document.getElementById("email").value,
+        password: document.getElementById("password").value
+    };
+
+    fetch("http://localhost:8080/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(user)
+    })
+    .then(response => response.text())
+    .then(data => {
+
+        if(data === "Login Success") {
+            alert("Welcome!");
+            localStorage.setItem("loginUser", user.email);
+            window.location.href = "index.html";
+        } else {
+            alert("Invalid Email or Password");
+        }
+
+    });
+}
+    localStorage.setItem("loginUser", user.email);
+localStorage.setItem("userName", user.name);
+</script>
+
+</body>
+</html>

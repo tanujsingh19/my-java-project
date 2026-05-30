@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>Menu</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <button onclick="history.back()">⬅ Go Back</button>
+<nav class="navbar">
+  <h2>ZestyZone 🍔</h2>
+
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="menu.html">Menu</a>
+    <a href="cart.html">Go to Cart 🛒 </a>
+  </div>
+  <button onclick="logout()">Logout</button>
+</nav>
+<h1 class="title">Our Menu 🍽️</h1>
+    <div class="menu-items" id="menuList"></div>
+
+    <script>
+
+        if(!localStorage.getItem("loginUser")){
+            window.location.href = "login.html";
+        }
+
+        function addToCart(item, price){
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+            cart.push({
+                name: item,
+                price: price,
+                qty:1
+            });
+
+            localStorage.setItem("cart", JSON.stringify(cart));
+            alert(item + " added to cart!");
+        }
+
+        function logout(){
+            localStorage.removeItem("loginUser");
+            localStorage.removeItem("cart");
+            window.location.href = "login.html";
+        }
+
+        let search = localStorage.getItem("searchFood") || "";
+        let restaurant = localStorage.getItem("restaurant");
+
+        fetch("http://localhost:8080/menu")
+        .then(res => res.json())
+        .then(data => {
+
+            let filtered = data;
+
+            // ✅ restaurant filter (safe)
+            if(restaurant && restaurant !== ""){
+                filtered = filtered.filter(item =>
+                    item.restaurant && item.restaurant.trim() === restaurant.trim()
+                );
+            }
+
+            // ✅ search filter
+            if(search){
+                filtered = filtered.filter(item =>
+                    item.name.toLowerCase().includes(search.toLowerCase())
+                );
+            }
+
+            let output = "";
+
+            filtered.forEach(item => {
+
+                let image = "images/default.jpg";
+
+                switch(item.name.trim().toLowerCase()) {
+
+                    case "burger":
+                        image = "images/burger.png";
+                        break;
+
+                    case "bhindi mashala":
+                        image = "images/bhindiMashala.jpg";
+                        break;
+
+                    case "chana mashala":
+                        image = "images/chanaMashala.jpg";
+                        break;
+
+                    case "big pizza":
+                        image = "images/bigPizza.jpg";
+                        break;
+
+                    case "pizza":
+                        image = "images/pizza.png";
+                        break;
+
+                    case "pasta":
+                        image = "images/pasta.jpg";
+                        break;
+
+                    case "biryani":
+                        image = "images/biryani.jpg";
+                        break;
+
+                    case "dal makhani":
+                        image = "images/dalMakhani.jpg";
+                        break;
+
+                    case "jalebi":
+                        image = "images/jalebi.jpg";
+                        break;
+
+                    case "gulab jamun":
+                        image = "images/gulabJamun.jpg";
+                        break;
+                }
+
+                output += `
+                <div class="item">
+                    <img src="${image}" width="150" onerror="this.src='images/default.jpg'">
+                    <h3>${item.name}</h3>
+                    <p>Fresh and tasty</p>
+                    <span class="price">₹${item.price}</span>
+                    <button onclick="addToCart('${item.name}', ${item.price})">
+                        Add
+                    </button>
+                </div>
+                `;
+            });
+
+            if(filtered.length === 0){
+                output = "<h2>No item found</h2>";
+            }
+
+            document.getElementById("menuList").innerHTML = output;
+
+            // ✅ IMPORTANT FIX
+            localStorage.removeItem("searchFood");
+            localStorage.removeItem("restaurant"); // ⭐ MOST IMPORTANT
+
+        })
+        .catch(error => console.log(error));
+function addToCart(name, price){
+
+ let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+ let existing = cart.find(i => i.name === name);
+
+ if(existing){
+   existing.qty = (existing.qty || 1) + 1;
+ } else {
+   cart.push({name, price, qty:1});
+ }
+
+ localStorage.setItem("cart", JSON.stringify(cart));
+}
+         const params = new URLSearchParams(window.location.search);
+  const item = params.get("item");
+  if(item){
+    document.getElementById(item).scrollIntoView();
+  }
+    </script>
+</body>
+</html>

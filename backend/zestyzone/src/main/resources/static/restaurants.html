@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Restaurants</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="restaurant.css">
+</head>
+
+<body>
+
+<button onclick="history.back()">⬅ Go Back</button>
+
+<nav class="navbar">
+    <h2>ZestyZone 🍔</h2>
+    <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="menu.html">Menu</a>
+        <a href="cart.html">Order</a>
+    </div>
+</nav>
+
+<h1 class="title">Top Restaurants 🍴</h1>
+
+<!-- SEARCH + FILTER -->
+<div class="controls">
+    <input type="text" id="search" placeholder="Search restaurants..." onkeyup="filterRestaurants()">
+
+    <select id="cuisine" onchange="filterRestaurants()">
+        <option value="all">All Cuisine</option>
+        <option value="indian">Indian</option>
+        <option value="fastfood">Fast Food</option>
+        <option value="italian">Italian</option>
+    </select>
+
+    <select id="rating" onchange="filterRestaurants()">
+        <option value="0">All Ratings</option>
+        <option value="4">4+ ⭐</option>
+        <option value="4.5">4.5+ ⭐</option>
+    </select>
+</div>
+
+<!-- RESTAURANTS -->
+<div class="restaurant-grid" id="restaurantGrid">
+
+    <div class="rest-card" data-name="spice villa" data-cuisine="indian" data-rating="4.5" onclick="openRestaurant('Spice Villa')">
+        <img src="https://images.unsplash.com/photo-1555992336-03a23c7b20ee">
+        <span class="badge">Top Rated</span>
+        <h3>Spice Villa</h3>
+        <p>Indian • ₹300 • ⭐ 4.5</p>
+    </div>
+
+    <div class="rest-card" data-name="burger hub" data-cuisine="fastfood" data-rating="4.2" onclick="openRestaurant('Burger Hub')">
+        <img src="https://images.unsplash.com/photo-1550547660-d9450f859349">
+        <span class="badge">Popular</span>
+        <h3>Burger Hub</h3>
+        <p>Fast Food • ₹150 • ⭐ 4.2</p>
+    </div>
+
+    <div class="rest-card" data-name="italiano pasta" data-cuisine="italian" data-rating="4.7" onclick="openRestaurant('Italiano Pasta')">
+        <img src="images/italian.jpg">
+        <span class="badge">Best Seller</span>
+        <h3>Italiano Pasta</h3>
+        <p>Italian • ₹250 • ⭐ 4.7</p>
+    </div>
+
+    <div class="rest-card" data-name="up 25 restaurant" data-cuisine="indian" data-rating="4.3" onclick="openRestaurant('UP 25 Restaurant')">
+        <img src="images/uprest.jpg">
+        <span class="badge">Budget</span>
+        <h3>UP 25 Restaurant</h3>
+        <p>Indian • ₹199 • ⭐ 4.3</p>
+    </div>
+
+</div>
+
+<script>
+
+    // OPEN RESTAURANT
+    function openRestaurant(name){
+        localStorage.setItem("restaurant", name);
+        window.location.href = "menu.html";
+    }
+
+    // FILTER SYSTEM
+    function filterRestaurants(){
+
+        let search = document.getElementById("search").value.toLowerCase();
+        let cuisine = document.getElementById("cuisine").value;
+        let rating = parseFloat(document.getElementById("rating").value);
+
+        let cards = document.querySelectorAll(".rest-card");
+
+        cards.forEach(card => {
+
+            let name = card.dataset.name.toLowerCase();
+            let c = card.dataset.cuisine;
+            let r = parseFloat(card.dataset.rating);
+
+            let matchSearch = name.includes(search);
+            let matchCuisine = (cuisine === "all" || c === cuisine);
+            let matchRating = (rating === 0 || r >= rating);
+
+            if(matchSearch && matchCuisine && matchRating){
+                card.style.display = "";
+            } else {
+                card.style.display = "none";
+            }
+
+        });
+    }
+
+</script>
+
+</body>
+</html>

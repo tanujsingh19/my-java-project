@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Order Success</title>
+    <link rel="stylesheet" href="styles.css">
+
+    <style>
+        .successBox{
+          max-width:450px;
+          margin:80px auto;
+          background:white;
+          padding:30px;
+          border-radius:15px;
+          box-shadow:0 10px 25px rgba(0,0,0,0.2);
+          text-align:center;
+        }
+
+        .successBox h1{
+          color:#fc8019;
+        }
+
+        .orderItems{
+          text-align:left;
+          margin-top:20px;
+        }
+
+        .orderItems p{
+          margin:5px 0;
+        }
+
+        .btn{
+          margin-top:15px;
+          padding:10px 20px;
+          background:#fc8019;
+          color:white;
+          border:none;
+          border-radius:10px;
+          cursor:pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="successBox">
+
+    <h1>🎉 Order Confirmed!</h1>
+
+    <p id="userName"></p>
+    <p id="orderId"></p>
+
+    <hr>
+
+    <div class="orderItems" id="orderItems"></div>
+
+    <hr>
+
+    <p id="total"></p>
+    <p>⏱ Delivery in 30 minutes</p>
+
+    <button class="btn" onclick="reorder()">🔄 Reorder</button>
+    <button class="btn" onclick="goHome()">🏠 Home</button>
+
+</div>
+
+<script>
+
+    // 🔐 LOGIN CHECK
+    if(!localStorage.getItem("loginUser")){
+       window.location.href="login.html";
+    }
+
+    // 👤 USER NAME
+    let name = localStorage.getItem("userName") || "Customer";
+    document.getElementById("userName").innerText = "Thanks, " + name + "!";
+
+    // 🧾 ORDER ID
+    let orderId = localStorage.getItem("orderId");
+    if(!orderId){
+        orderId = Date.now();
+        localStorage.setItem("orderId", orderId);
+    }
+    document.getElementById("orderId").innerText = "Order ID: #" + orderId;
+
+    // 🛒 GET LAST ORDER
+    let lastOrder = JSON.parse(localStorage.getItem("lastOrder")) || [];
+
+    let output = "";
+    let total = 0;
+
+    // ❗ EMPTY CASE
+    if(lastOrder.length === 0){
+      output = "<h3>No order found</h3>";
+    }
+
+    // 🧾 LOOP ITEMS
+    lastOrder.forEach(item => {
+
+      let qty = item.qty || 1;
+      let itemTotal = item.price * qty;
+
+      total += itemTotal;
+
+      output += `<p>${item.name} x ${qty} = ₹${itemTotal}</p>`;
+    });
+
+    document.getElementById("orderItems").innerHTML = output;
+    document.getElementById("total").innerText = "Total Paid: ₹" + total;
+
+    // 🔄 SAVE TO HISTORY (IMPORTANT)
+    let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+    if(lastOrder.length > 0){
+      let exists = orders.find(o => o.id == orderId);
+
+      if(!exists){
+        orders.push({
+          id: orderId,
+          items: lastOrder,
+          total: total
+        });
+
+        localStorage.setItem("orders", JSON.stringify(orders));
+      }
+    }
+
+    // 🔄 REORDER
+    function reorder(){
+       localStorage.setItem("cart", JSON.stringify(lastOrder));
+       window.location.href = "cart.html";
+    }
+
+    // 🏠 HOME
+    function goHome(){
+       localStorage.removeItem("orderId");
+       window.location.href = "index.html";
+    }
+
+</script>
+
+</body>
+</html>

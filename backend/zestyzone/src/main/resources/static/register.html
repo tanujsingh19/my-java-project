@@ -1,0 +1,50 @@
+<!-- register.html -->
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<h1 class="title">Register 📝</h1>
+
+<div class="formBox">
+    <input type="text" placeholder="Full Name"><br>
+    <input type="text" placeholder="Email"><br>
+    <input type="password" placeholder="Password"><br>
+
+    <button onclick="registerUser()">Register</button>
+
+    <p>Already have account?</p>
+    <a href="login.html">Login Here</a>
+</div>
+
+<script>
+function registerUser(){
+
+    let inputs = document.querySelectorAll("input");
+
+    let user = {
+        name: inputs[0].value,
+        email: inputs[1].value,
+        password: inputs[2].value
+    };
+
+    fetch("http://localhost:8080/register", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(user)
+    })
+    .then(response => response.text())
+    .then(data => {
+        alert(data);
+        window.location.href = "login.html";
+    });
+}
+</script>
+</body>
+</html>

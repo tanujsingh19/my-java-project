@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Checkout</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<h1 class="title">Checkout 🧾</h1>
+
+<div class="formBox">
+
+    <!-- USER DETAILS -->
+    <input type="text" id="name" placeholder="Full Name"><br>
+    <input type="text" id="address" placeholder="Address"><br>
+    <input type="text" id="phone" placeholder="Phone Number"><br>
+
+    <!-- PAYMENT -->
+    <select id="payment">
+        <option>Cash on Delivery</option>
+        <option>UPI</option>
+        <option>Card</option>
+    </select>
+
+    <hr>
+
+    <!-- ORDER SUMMARY -->
+    <div id="summary"></div>
+
+    <br>
+
+    <button id="orderBtn" onclick="placeOrder()">Place Order 🚀</button>
+
+</div>
+
+<script>
+
+    // 🔐 LOGIN CHECK
+    if(!localStorage.getItem("loginUser")){
+        window.location.href = "login.html";
+    }
+
+    // 👤 AUTO FILL NAME
+    window.onload = function(){
+        let name = localStorage.getItem("userName");
+        if(name){
+            document.getElementById("name").value = name;
+        }
+        loadSummary();
+    };
+
+    // 🧾 LOAD SUMMARY
+    function loadSummary(){
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        if(cart.length === 0){
+            alert("Cart is empty");
+            window.location.href = "menu.html";
+            return;
+        }
+
+        let output = "";
+        let subtotal = 0;
+
+        cart.forEach(item => {
+
+            let qty = item.qty || 1;
+            let total = item.price * qty;
+
+            subtotal += total;
+
+            output += `<p>${item.name} x ${qty} = ₹${total}</p>`;
+        });
+
+        let delivery = subtotal > 300 ? 0 : 40;
+        let finalTotal = subtotal + delivery;
+
+        output += `<hr>`;
+        output += `<p>Subtotal: ₹${subtotal}</p>`;
+        output += `<p>Delivery: ₹${delivery}</p>`;
+        output += `<h3>Total: ₹${finalTotal}</h3>`;
+
+        document.getElementById("summary").innerHTML = output;
+    }
+
+    // 🚀 PLACE ORDER
+    async function placeOrder(){
+
+        let name = document.getElementById("name").value;
+        let address = document.getElementById("address").value;
+        let phone = document.getElementById("phone").value;
+        let payment = document.getElementById("payment").value;
+
+        if(name=="" || address=="" || phone==""){
+            alert("Fill all details");
+            return;
+        }
+
+        if(phone.length != 10){
+            alert("Enter valid phone number");
+            return;
+        }
+
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+        let email = localStorage.getItem("loginUser");
+
+        // qty fix
+        cart = cart.map(item => ({
+            name: item.name,
+            price: item.price,
+            qty: item.qty || 1
+        }));
+
+        let btn = document.getElementById("orderBtn");
+        btn.innerText = "Placing...";
+        btn.disabled = true;
+
+        try {
+
+            let res = await fetch("http://localhost:8080/order",{
+                method:"POST",
+                headers:{
+                    "Content-Type":"application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    items: cart
+                })
+            });
+
+            alert("Order Placed Successfully ✅");
+
+            localStorage.removeItem("cart");
+
+            window.location.href = "confirmation.html";
+
+        } catch(err){
+            alert("Server error ❌");
+            console.log(err);
+            btn.innerText = "Place Order";
+            btn.disabled = false;
+        }
+    }
+
+</script>
+
+</body>
+</html>

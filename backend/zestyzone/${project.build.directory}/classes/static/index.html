@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZestyZone | Food Delivery</title>
+
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar">
+
+    <div class="logo">
+        <a href="index.html">
+            <img src="images/zestylogo.jpg" alt="logo">
+        </a>
+    </div>
+
+    <ul class="nav-links">
+        <li><a href="index.html">Home</a></li>
+        <li><a href="restaurants.html" onclick="return checkLogin()">Restaurants</a></li>
+        <li><a href="menu.html" onclick="return checkLogin()">Menu</a></li>
+        <li><a href="cart.html" onclick="return checkLogin()">Cart 🛒</a></li>
+    </ul>
+
+    <div class="auth-circle">
+        <a id="loginLink" href="login.html">👤</a>
+        <a id="logoutLink" href="#" onclick="logout()" style="display:none;">⎋</a>
+    </div>
+
+    <div class="toggle-container">
+        <i class="fa-solid fa-moon" id="darkToggle"></i>
+    </div>
+
+</nav>
+
+<!-- HERO -->
+<section class="landing">
+    <div class="overlay">
+
+        <div class="landing-content">
+
+            <h1>Discover the Best Food in Your City</h1>
+            <p>Order from top-rated restaurants with ZestyZone</p>
+
+            <div class="search-box">
+
+                <select id="location">
+                    <option value="">📍 Select Location</option>
+                    <option value="agra">Agra</option>
+                    <option value="delhi">Delhi</option>
+                    <option value="mumbai">Mumbai</option>
+                    <option value="bareilly">Bareilly</option>
+                </select>
+
+                <input type="text" id="searchInput" placeholder="Search dishes or restaurants..." onkeypress="if(event.key==='Enter') searchFood()">
+
+                <button onclick="searchFood()">Search</button>
+
+            </div>
+
+            <div class="hero-btns">
+                <a href="menu.html" onclick="return checkLogin()"><button>Order Now</button></a>
+                <a href="restaurants.html" onclick="return checkLogin()"><button>Explore</button></a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<!-- CATEGORIES -->
+<section>
+    <h2 class="section-title">Popular Categories</h2>
+
+    <div class="menu-items">
+
+        <div class="item" onclick="goToMenu('pizza')"><h3>🍕 Pizza</h3></div>
+        <div class="item" onclick="goToMenu('burger')"><h3>🍔 Burger</h3></div>
+        <div class="item" onclick="goToMenu('biryani')"><h3>🍛 Biryani</h3></div>
+        <div class="item" onclick="goToMenu('pasta')"><h3>🍝 Pasta</h3></div>
+        <div class="item" onclick="goToMenu('sweets')"><h3>🍬 Sweets</h3></div>
+
+    </div>
+</section>
+
+<!-- RESTAURANTS -->
+<section>
+    <h2 class="section-title">Top Restaurants</h2>
+
+    <div class="restaurant-grid">
+
+        <div class="rest-card">
+            <img src="https://images.unsplash.com/photo-1555992336-03a23c7b20ee">
+            <h3>Spice Villa</h3>
+            <p>Indian • ₹300</p>
+        </div>
+
+        <div class="rest-card">
+            <img src="https://images.unsplash.com/photo-1550547660-d9450f859349">
+            <h3>Burger Hub</h3>
+            <p>Fast Food • ₹150</p>
+        </div>
+
+        <div class="rest-card">
+            <img src="images/italian.jpg">
+            <h3>Italiano Pasta</h3>
+            <p>Italian • ₹250</p>
+        </div>
+
+        <div class="rest-card">
+            <img src="images/uprest.jpg">
+            <h3>UP 25 Restaurant</h3>
+            <p>Indian • ₹199</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- OFFERS -->
+<section>
+    <h2 class="section-title">Hot Offers 🔥</h2>
+
+    <div class="menu-items">
+
+        <div class="item">
+            <h3>40% OFF</h3>
+            <p>First Order</p>
+        </div>
+
+        <div class="item">
+            <h3>Free Delivery</h3>
+            <p>Above ₹299</p>
+        </div>
+
+        <div class="item">
+            <h3>Combo Deal</h3>
+            <p>Burger + Fries ₹199</p>
+        </div>
+
+    </div>
+</section>
+
+<!-- WHY US -->
+<section>
+    <h2 class="section-title">Why Choose Us</h2>
+
+    <div class="menu-items">
+
+        <div class="item"><h3>🚚 Fast Delivery</h3></div>
+        <div class="item"><h3>🍽️ Fresh Food</h3></div>
+        <div class="item"><h3>🔒 Secure Payment</h3></div>
+        <div class="item"><h3>📞 24x7 Support</h3></div>
+
+    </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+    <p>&copy; 2026 ZestyZone | Call us: +91-8077919800</p>
+
+    <div class="social">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+    </div>
+</footer>
+
+<!-- CHATBOT -->
+<div id="chatIcon" onclick="toggleChat()">🤖</div>
+
+<div id="chatBoxContainer">
+
+    <div class="header">🍕 Zesty Chatbot</div>
+
+    <div id="chatBox"></div>
+
+    <div class="input-area">
+        <input type="text" id="msg" placeholder="Ask food...">
+        <button onclick="send()">Send</button>
+    </div>
+
+</div>
+
+<script>
+
+    /* login show hide */
+    if(localStorage.getItem("loginUser")){
+    document.getElementById("loginLink").style.display="none";
+    document.getElementById("logoutLink").style.display="inline-block";
+    }
+
+    /* login required */
+    function checkLogin(){
+    if(!localStorage.getItem("loginUser")){
+    alert("Please login first");
+    window.location.href="login.html";
+    return false;
+    }
+    return true;
+    }
+
+    /* logout */
+    function logout(){
+    localStorage.removeItem("loginUser");
+    localStorage.removeItem("cart");
+    window.location.href="index.html";
+    }
+
+    /* search */
+function searchFood(){
+
+   if(!localStorage.getItem("loginUser")){
+      alert("Please login first");
+      window.location.href="login.html";
+      return;
+   }
+
+   let food = document.getElementById("searchInput").value.trim();
+   let city = document.getElementById("location").value;
+
+   if(city==""){
+      alert("Please select location");
+      return;
+   }
+
+   if(food==""){
+      alert("Please enter food name");
+      return;
+   }
+
+   localStorage.setItem("searchFood", food);
+   localStorage.setItem("city", city);
+
+   window.location.href="menu.html";
+}
+
+
+    /* dark mode */
+    const darkBtn=document.getElementById("darkToggle");
+
+    darkBtn.addEventListener("click",function(){
+
+    document.body.classList.toggle("dark-mode");
+
+    if(document.body.classList.contains("dark-mode")){
+    localStorage.setItem("theme","dark");
+    }else{
+    localStorage.setItem("theme","light");
+    }
+
+    });
+
+    if(localStorage.getItem("theme")=="dark"){
+    document.body.classList.add("dark-mode");
+    }
+
+    /* chatbot */
+    function toggleChat(){
+
+    let box=document.getElementById("chatBoxContainer");
+
+    if(box.style.display=="flex"){
+    box.style.display="none";
+    }else{
+    box.style.display="flex";
+    }
+
+    }
+
+    async function send(){
+
+    let message=document.getElementById("msg").value;
+
+    if(message.trim()=="") return;
+
+    document.getElementById("chatBox").innerHTML +=
+    "<p><b>You:</b> "+message+"</p>";
+
+    let res=await fetch("/chat",{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({message:message})
+    });
+
+    let data=await res.json();
+
+    document.getElementById("chatBox").innerHTML +=
+    "<p><b>Bot:</b> "+data.reply+"</p>";
+
+    document.getElementById("msg").value="";
+
+    }
+function goToMenu(category){
+    localStorage.setItem("searchFood", category);
+    window.location.href = "menu.html";
+}
+</script>
+
+</body>
+</html>

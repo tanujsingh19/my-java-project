@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Cart</title>
+    <link rel="stylesheet" href="styles.css">
+
+</head>
+
+<body>
+
+<h1 class="title">Your Cart 🛒</h1>
+
+<div class="cart-container" id="cartItems"></div>
+
+<button onclick="history.back()">⬅ Go Back</button>
+
+<script>
+
+    // 🔐 LOGIN CHECK
+    if(!localStorage.getItem("loginUser")){
+      window.location.href="login.html";
+    }
+
+    // 🛒 GET CART
+    let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+    // 🔄 RENDER CART
+    function renderCart(){
+
+      let output = "";
+      let total = 0;
+
+      cart.forEach((item,index)=>{
+
+        let qty = item.qty || 1;
+        let itemTotal = item.price * qty;
+
+        total += itemTotal;
+
+        output += `
+        <div class="item">
+          <h3>${item.name}</h3>
+          <p>₹${item.price}</p>
+
+          <button class="btn" onclick="decrease(${index})">➖</button>
+          <b>${qty}</b>
+          <button class="btn" onclick="increase(${index})">➕</button>
+
+          <p>Item Total: ₹${itemTotal}</p>
+
+          <button class="btn" onclick="removeItem(${index})">❌ Remove</button>
+        </div>
+        `;
+      });
+
+      if(cart.length === 0){
+        output = "<h3>Cart is empty 😢</h3>";
+      }
+
+      output += `<h2>Total: ₹${total}</h2>`;
+
+      if(cart.length > 0){
+        output += `
+        <a href="checkout.html">
+          <button class="btn">Proceed to Checkout</button>
+        </a>
+        `;
+      }
+
+      document.getElementById("cartItems").innerHTML = output;
+
+      localStorage.setItem("cart", JSON.stringify(cart));
+    }
+
+    // ➕ INCREASE
+    function increase(index){
+      cart[index].qty = (cart[index].qty || 1) + 1;
+      renderCart();
+    }
+
+    // ➖ DECREASE
+    function decrease(index){
+      if((cart[index].qty || 1) > 1){
+        cart[index].qty--;
+      } else {
+        cart.splice(index,1);
+      }
+      renderCart();
+    }
+
+    // ❌ REMOVE
+    function removeItem(index){
+      cart.splice(index,1);
+      renderCart();
+    }
+
+    // 🚀 LOAD
+    renderCart();
+
+</script>
+
+</body>
+</html>
